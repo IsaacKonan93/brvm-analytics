@@ -7,7 +7,7 @@ import streamlit as st
 
 from app_lib import briefing, charts, data
 from app_lib.i18n import fmt_amount, fmt_date, fmt_num, fmt_pct, t
-from views.common import boc_md, chart, table, with_boc
+from views.common import boc_md, chart, kpi, table, with_boc
 
 MAX_ITEMS = 8  # per highlight group; the rest is counted
 
@@ -85,21 +85,19 @@ def render():
     cols = st.columns(max(len(hl), 1) + 1)
     for col, (name, r) in zip(cols, hl.iterrows()):
         with col:
-            st.metric(name, fmt_num(r["value"], 2), f"{fmt_pct(r['change_pct'])} ({t('day')})", border=True)
-            st.caption(f"{t('ytd')} : {fmt_pct(r['ytd_pct'])}")
+            kpi(st, name, fmt_num(r["value"], 2), fmt_pct(r["change_pct"]),
+                delta_description=f"{t('day')} · {t('ytd')} : {fmt_pct(r['ytd_pct'])}")
 
     # ---- market figures
     s = data.stats_on(v, d)
     up, down, flat = data.breadth(v, d)
     c = st.columns(4)
-    c[0].metric(t("equity_cap"), fmt_amount(s.get("equity_market_cap")),
-                fmt_pct(s.get("equity_market_cap_change_pct")) if s.get("equity_market_cap_change_pct") is not None else None,
-                border=True)
-    c[1].metric(t("bond_cap"), fmt_amount(s.get("bond_market_cap")),
-                fmt_pct(s.get("bond_market_cap_change_pct")) if s.get("bond_market_cap_change_pct") is not None else None,
-                border=True)
-    c[2].metric(t("value_traded"), fmt_amount(data.equity_value(v, d)), None, border=True)
-    c[3].metric(t("breadth"), f"{up:.0f} / {down:.0f} / {flat:.0f}", None, border=True)
+    kpi(c[0], t("equity_cap"), fmt_amount(s.get("equity_market_cap")),
+                fmt_pct(s.get("equity_market_cap_change_pct")) if s.get("equity_market_cap_change_pct") is not None else None)
+    kpi(c[1], t("bond_cap"), fmt_amount(s.get("bond_market_cap")),
+                fmt_pct(s.get("bond_market_cap_change_pct")) if s.get("bond_market_cap_change_pct") is not None else None)
+    kpi(c[2], t("value_traded"), fmt_amount(data.equity_value(v, d)), None)
+    kpi(c[3], t("breadth"), f"{up:.0f} / {down:.0f} / {flat:.0f}", None)
 
     # ---- highlights and upcoming events (daily briefing)
     ev_col, up_col = st.columns(2)

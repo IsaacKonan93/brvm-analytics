@@ -1,5 +1,5 @@
 # Installed by Streamlit Community Cloud for the web app (webapp/streamlit_app.py)
-streamlit>=1.50
+streamlit>=1.67  # st.metric height= and delta_description= (KPI tiles)
 plotly>=6.0
 pandas>=2.2
 numpy>=2.0

@@ -20,9 +20,12 @@ from views.common import boc_md  # noqa: E402
 
 st.set_page_config(page_title="BRVM", page_icon=":material/monitoring:", layout="wide")
 
-# KPI tiles: Streamlit cuts a value or label that does not fit with "..."; let them wrap onto a second line
-# instead, so the numbers always appear in full (the value size itself is set in .streamlit/config.toml)
+# KPI tiles (views.common.kpi): all tiles share one minimum height, and the tiles of a row stretch to the
+# tallest one (height="stretch"), so every box has the same size. Streamlit cuts a value or label that does
+# not fit with "..."; let them wrap onto a second line instead, so the numbers always appear in full (the
+# value size itself is set in .streamlit/config.toml)
 st.html("""<style>
+[data-testid="stMetric"] { min-height: 7.25rem; box-sizing: border-box; }
 [data-testid="stMetricValue"], [data-testid="stMetricValue"] *,
 [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] * {
   white-space: normal !important; overflow: visible !important; text-overflow: clip !important;

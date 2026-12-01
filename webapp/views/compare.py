@@ -14,7 +14,7 @@ import streamlit as st
 
 from app_lib import charts, data
 from app_lib.i18n import COUNTRIES, SECTOR_CODES, fmt_amount, fmt_date, fmt_num, fmt_pct, name_of, t
-from views.common import chart, csv_button, table
+from views.common import chart, csv_button, kpi, table
 
 PERIODS = {"YTD": None, "1Y": 365, "3Y": 3 * 365, "5Y": 5 * 365, "ALL": None}
 
@@ -216,12 +216,11 @@ def _simulator(v: str):
                   value=fmt_num(end["reinvested"]), gain=fmt_pct(_gain(end["reinvested"]), 1),
                   ann=fmt_pct(_ann(end["reinvested"]), 1) if years >= 1 else "—"))
     k = st.columns(4)
-    k[0].metric(t("sim_reinvested"), f"{fmt_num(end['reinvested'])} FCFA", fmt_pct(_gain(end["reinvested"]), 1),
-                border=True)
-    k[1].metric(t("sim_cash"), f"{fmt_num(end['cash'])} FCFA", fmt_pct(_gain(end["cash"]), 1), border=True)
-    k[2].metric(t("sim_price"), f"{fmt_num(end['price'])} FCFA", fmt_pct(_gain(end["price"]), 1), border=True)
+    kpi(k[0], t("sim_reinvested"), f"{fmt_num(end['reinvested'])} FCFA", fmt_pct(_gain(end["reinvested"]), 1))
+    kpi(k[1], t("sim_cash"), f"{fmt_num(end['cash'])} FCFA", fmt_pct(_gain(end["cash"]), 1))
+    kpi(k[2], t("sim_price"), f"{fmt_num(end['price'])} FCFA", fmt_pct(_gain(end["price"]), 1))
     if "index" in sim:
-        k[3].metric(t("sim_index"), f"{fmt_num(end['index'])} FCFA", fmt_pct(_gain(end["index"]), 1), border=True)
+        kpi(k[3], t("sim_index"), f"{fmt_num(end['index'])} FCFA", fmt_pct(_gain(end["index"]), 1))
     rows = [{"scenario": t(f"sim_{c}"), "value": end[c], "gain": _gain(end[c]), "ann": _ann(end[c])}
             for c in ("reinvested", "cash", "price", "index") if c in sim]
     series = {t(f"sim_{c}"): sim[c] for c in ("reinvested", "cash", "price", "index") if c in sim}

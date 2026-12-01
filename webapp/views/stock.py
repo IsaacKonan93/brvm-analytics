@@ -11,7 +11,7 @@ import streamlit as st
 
 from app_lib import briefing, charts, data
 from app_lib.i18n import COUNTRIES, SECTOR_CODES, fmt_amount, fmt_date, fmt_num, fmt_pct, name_of, t
-from views.common import boc_md, chart, table, with_boc
+from views.common import boc_md, chart, kpi, table, with_boc
 
 LIQ_WINDOWS = {"3M": 91, "1Y": 365, "3Y": 3 * 365}
 
@@ -49,9 +49,9 @@ def _dividends_tab(v: str, sym: str, name: str, price: float | None):
         return
     s = data.dividend_stats(divs, price, v)
     k = st.columns(3)
-    k[0].metric(t("ttm_yield"), fmt_pct(s["ttm_yield"], 2, signed=False), border=True)
-    k[1].metric(t("div_cagr"), fmt_pct(s["cagr_5y"], 1), border=True)
-    k[2].metric(t("years_paid"), str(s["years_paid"]), border=True)
+    kpi(k[0], t("ttm_yield"), fmt_pct(s["ttm_yield"], 2, signed=False))
+    kpi(k[1], t("div_cagr"), fmt_pct(s["cagr_5y"], 1))
+    kpi(k[2], t("years_paid"), str(s["years_paid"]))
     left, right = st.columns([2, 3])
     with left:
         by_year = s["by_year"]
@@ -71,11 +71,11 @@ def _liquidity_tab(v: str, sym: str):
     if sym in lt.index:
         r = lt.loc[sym]
         k = st.columns(4)
-        k[0].metric(t("avg_value_day"), f"{fmt_amount(r['avg_value'])} FCFA", border=True)
-        k[1].metric(t("traded_share"), fmt_pct(r["traded_pct"], 0, signed=False), border=True)
-        k[2].metric(t("avg_volume_day"), fmt_num(r["avg_volume"]), border=True)
-        k[3].metric(t("liq_rank"), t("liq_rank_first" if int(r["rank"]) == 1 else "liq_rank_val",
-                                      rank=int(r["rank"]), n=len(lt)), border=True)
+        kpi(k[0], t("avg_value_day"), f"{fmt_amount(r['avg_value'])} FCFA")
+        kpi(k[1], t("traded_share"), fmt_pct(r["traded_pct"], 0, signed=False))
+        kpi(k[2], t("avg_volume_day"), fmt_num(r["avg_volume"]))
+        kpi(k[3], t("liq_rank"), t("liq_rank_first" if int(r["rank"]) == 1 else "liq_rank_val",
+                                      rank=int(r["rank"]), n=len(lt)))
         st.caption(t("liq_note", n=len(lt)))
     else:
         st.info(t("not_listed"))
@@ -94,11 +94,11 @@ def _liquidity_tab(v: str, sym: str):
             spread = (o["ask_price"] - o["bid_price"]) / ((o["ask_price"] + o["bid_price"]) / 2) * 100 \
                 if o["ask_price"] and o["bid_price"] else None
             c = st.columns(3)
-            c[0].metric(t("bid"), fmt_num(o["bid_price"]), f"{t('bid_qty')} {fmt_num(o['bid_qty'])}",
+            kpi(c[0], t("bid"), fmt_num(o["bid_price"]), f"{t('bid_qty')} {fmt_num(o['bid_qty'])}",
                         delta_color="off")
-            c[1].metric(t("ask"), fmt_num(o["ask_price"]), f"{t('ask_qty')} {fmt_num(o['ask_qty'])}",
+            kpi(c[1], t("ask"), fmt_num(o["ask_price"]), f"{t('ask_qty')} {fmt_num(o['ask_qty'])}",
                         delta_color="off")
-            c[2].metric(t("spread"), fmt_pct(spread, 2, signed=False) if spread is not None else "—")
+            kpi(c[2], t("spread"), fmt_pct(spread, 2, signed=False) if spread is not None else "—")
             st.caption(f"{fmt_date(o['date'])} · {boc_md(o['date'])}")
         else:
             st.info(t("no_data"))
@@ -117,10 +117,10 @@ def _valuation_tab(v: str, sym: str, name: str):
     sec_name = name_of(SECTOR_CODES, sector) if sector else "—"
     last = val.iloc[-1]  # last session, as in the tiles above (BRVM leaves P/E blank when not meaningful)
     k = st.columns(4)
-    k[0].metric(t("per"), fmt_num(last["per"], 2), border=True)
-    k[1].metric(t("sector_per_median"), fmt_num(last["sector_per"], 2), border=True)
-    k[2].metric(t("yield"), fmt_pct(last["net_yield"], 2, signed=False), border=True)
-    k[3].metric(t("sector_yield_median"), fmt_pct(last["sector_net_yield"], 2, signed=False), border=True)
+    kpi(k[0], t("per"), fmt_num(last["per"], 2))
+    kpi(k[1], t("sector_per_median"), fmt_num(last["sector_per"], 2))
+    kpi(k[2], t("yield"), fmt_pct(last["net_yield"], 2, signed=False))
+    kpi(k[3], t("sector_yield_median"), fmt_pct(last["sector_net_yield"], 2, signed=False))
     lbl_sector = t("sector_median", sector=sec_name, n=n)
     left, right = st.columns(2)
     with left:
@@ -187,13 +187,13 @@ def render():
     perf = h[data.perf_column()]
     tr = data.basis() == "tr"
     k = st.columns(6)
-    k[0].metric(t("last_price"), fmt_num(last["adj_ref_price"]), fmt_pct(last["change_pct"]), border=True)
-    k[1].metric(t("ytd_tr" if tr else "ytd_pct"), fmt_pct(_ytd(perf) if tr else last["ytd_pct"]), border=True)
-    k[2].metric(t("return_1y_tr" if tr else "return_1y"), fmt_pct(_return(perf, 365)), border=True)
-    k[3].metric(t("per"), fmt_num(last["per"], 2), border=True)
-    k[4].metric(t("yield"), fmt_pct(last["net_yield"], 2, signed=False), border=True)
-    k[5].metric(t("last_div"), fmt_num(divs["div_amount"].iloc[-1], 2) if len(divs) else "—",
-                fmt_date(divs["div_date"].iloc[-1]) if len(divs) else None, delta_color="off", border=True)
+    kpi(k[0], t("last_price"), fmt_num(last["adj_ref_price"]), fmt_pct(last["change_pct"]))
+    kpi(k[1], t("ytd_tr" if tr else "ytd_pct"), fmt_pct(_ytd(perf) if tr else last["ytd_pct"]))
+    kpi(k[2], t("return_1y_tr" if tr else "return_1y"), fmt_pct(_return(perf, 365)))
+    kpi(k[3], t("per"), fmt_num(last["per"], 2))
+    kpi(k[4], t("yield"), fmt_pct(last["net_yield"], 2, signed=False))
+    kpi(k[5], t("last_div"), fmt_num(divs["div_amount"].iloc[-1], 2) if len(divs) else "—",
+                fmt_date(divs["div_date"].iloc[-1]) if len(divs) else None, delta_color="off")
 
     prices = {t("tr_price"): h["tr_price"], t("adj_price"): h["adj_ref_price"]} if tr else h["adj_ref_price"]
     chart(charts.price_volume(prices, h["adj_volume"], t("adj_price"), t("volume_adj")))

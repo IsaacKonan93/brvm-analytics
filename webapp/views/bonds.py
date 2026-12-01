@@ -12,7 +12,7 @@ import streamlit as st
 
 from app_lib import charts, data
 from app_lib.i18n import BOND_CATEGORIES, COUNTRIES, fmt_amount, fmt_date, fmt_num, name_of, t
-from views.common import boc_md, chart, csv_button, table
+from views.common import boc_md, chart, csv_button, kpi, table
 
 
 def issuer_label(key: str, country: str | None) -> str:
@@ -32,10 +32,10 @@ def render():
     s = data.stats_on(v, v)
     traded = int((df["volume"].fillna(0) > 0).sum())
     k = st.columns(4)
-    k[0].metric(t("bond_cap"), fmt_amount(s.get("bond_market_cap")), border=True)
-    k[1].metric(t("bond_value_day"), f"{fmt_amount(s.get('bond_value') or df['value'].sum())} FCFA", border=True)
-    k[2].metric(t("bonds_traded_day"), t("n_of_m", n=traded, m=len(df)), border=True)
-    k[3].metric(t("bonds_traded_3m"), t("n_of_m", n=int((df["traded_3m"] > 0).sum()), m=len(df)), border=True)
+    kpi(k[0], t("bond_cap"), fmt_amount(s.get("bond_market_cap")))
+    kpi(k[1], t("bond_value_day"), f"{fmt_amount(s.get('bond_value') or df['value'].sum())} FCFA")
+    kpi(k[2], t("bonds_traded_day"), t("n_of_m", n=traded, m=len(df)))
+    kpi(k[3], t("bonds_traded_3m"), t("n_of_m", n=int((df["traded_3m"] > 0).sum()), m=len(df)))
 
     # ---- filters and table
     c = st.columns(3)

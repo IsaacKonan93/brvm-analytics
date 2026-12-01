@@ -241,6 +241,7 @@ Notes about Streamlit Community Cloud (free tier):
 
 ## Changing the app
 
+* **A KPI tile:** use `kpi(column, label, value, delta)` from `views/common.py`, never `st.metric` directly. Every tile then gets the border, the same minimum height (set in `streamlit_app.py`) and the height of the tallest tile of its row.
 * **A label or translation:** edit `LABELS` in `webapp/app_lib/i18n.py`. Each entry is `key: (French, English)`; the test `test_translations_complete` fails if one side is empty.
 * **A new chart on a page:** add a query function in `data.py` (decorated with `@st.cache_data`, first argument `v = data.as_of()`), then call a helper from `charts.py` in the page's `render()`.
 * **A new page:** create `webapp/views/<name>.py` with `render()`, add a `st.Page(...)` line in `streamlit_app.py`, and add its title label `page_<name>`.

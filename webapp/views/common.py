@@ -32,6 +32,13 @@ def table(df: pd.DataFrame, spec: dict[str, tuple[str, str]], height: int | None
     st.dataframe(df[cols], column_config=cfg, hide_index=True, width="stretch", key=key, **extra)
 
 
+def kpi(container, label, value, delta=None, **kw):
+    """A KPI tile: st.metric with a border, as tall as the tallest tile of its row (height="stretch").
+    Every tile of the app goes through here so that they all look the same; the minimum height shared
+    by all tiles is set in streamlit_app.py. `container` is a column (or `st`)."""
+    return container.metric(label, value, delta, border=True, height="stretch", **kw)
+
+
 def boc_md(day) -> str:
     """Markdown link "📄 BOC" to the official bulletin of `day` on brvm.org, or "" if there is none."""
     url = data.boc_url(data.as_of(), day)

@@ -354,3 +354,16 @@ From 2026-11-24, everything is documented in the project, including plans, propo
   * The local app was restarted, because theme settings are read at start-up.
   * The change is pushed, so Streamlit Cloud redeploys the site.
   * The result has to be checked in the browser: the rendering cannot be seen from here.
+
+## 2026-12-01: KPI tiles of the same size
+
+* **Request:** the boxes differ in size from one another; make them uniform.
+* **Cause:** some tiles have a change line under the value and others do not; some labels wrap onto two lines; the order book tiles had no border; and the index tiles of the overview had a "since 1 January" line under the tile.
+* **Done:**
+  * One helper for all 37 tiles of the app: `kpi()` in `webapp/views/common.py` (border + `height="stretch"`), so the tiles of a row take the height of the tallest one.
+  * One minimum height for every tile (7.25rem) in `streamlit_app.py`, so the rows match across pages.
+  * Overview index tiles: the year-to-date change moved inside the tile, next to the day's change (`delta_description`).
+  * Order book tiles: now with a border like the others.
+  * `webapp/requirements.txt` now asks for `streamlit>=1.67`, the tested version that has `height=` and `delta_description=`.
+* **Checks:** 49 tests pass; the local app was restarted; the change is pushed, so the site redeploys. To be checked in the browser.
+* **Rule for future tiles:** use `kpi()`, never `st.metric` directly (WEBAPP.md, *Changing the app*).

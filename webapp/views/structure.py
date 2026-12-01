@@ -11,7 +11,7 @@ import streamlit as st
 
 from app_lib import charts, data
 from app_lib.i18n import COUNTRIES, SECTOR_CODES, fmt_amount, fmt_date, fmt_num, fmt_pct, name_of, t
-from views.common import boc_md, chart, csv_button, table
+from views.common import boc_md, chart, csv_button, kpi, table
 
 
 def render():
@@ -37,10 +37,10 @@ def render():
     brvm_cap = data.stats_on(v, d).get("equity_market_cap")
     first = ms.iloc[0]
     k = st.columns(4)
-    k[0].metric(t("equity_cap"), fmt_amount(brvm_cap or ms["cap"].sum()), border=True)
-    k[1].metric(t("nb_companies"), str(len(ms)), border=True)
-    k[2].metric(t("largest_company", name=first["name"]), fmt_pct(first["weight"], 1, signed=False), border=True)
-    k[3].metric(t("top5_share"), fmt_pct(ms["weight"].head(5).sum(), 1, signed=False), border=True)
+    kpi(k[0], t("equity_cap"), fmt_amount(brvm_cap or ms["cap"].sum()))
+    kpi(k[1], t("nb_companies"), str(len(ms)))
+    kpi(k[2], t("largest_company", name=first["name"]), fmt_pct(first["weight"], 1, signed=False))
+    kpi(k[3], t("top5_share"), fmt_pct(ms["weight"].head(5).sum(), 1, signed=False))
 
     # ---- treemap of the session
     by = st.radio(t("group_by"), ["sector_name", "country_name"], horizontal=True, key="ms_group",
