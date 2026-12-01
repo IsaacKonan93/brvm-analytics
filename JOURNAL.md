@@ -320,3 +320,24 @@ From 2026-11-24, everything is documented in the project, including plans, propo
   * the treemap.
 * **Still open:** BRVM's terms of use, to check before sharing the link.
 * **At deployment, Streamlit committed `.devcontainer/devcontainer.json`** on GitHub, under the user's account (a Codespaces setup, harmless). The local commit was rebased on it and pushed. WEBAPP.md now says to run `git pull --rebase` when a push is refused.
+
+## 2026-12-01: is the site updated? A late bulletin was missing
+
+* **Question from the user:** is the site updated?
+* **Check:**
+  * The database had every bulletin up to 2026-11-30, except **2026-11-24**, marked "no bulletin".
+  * The data published on GitHub on 2026-12-01 at 11:03 had the last bulletin of 2026-11-30.
+  * The log shows no runs from 25 to 29 November: the PC was off.
+* **Cause:**
+  * BRVM published the bulletin of 24 November late, after the 20:15 run that evening.
+  * The PC was then off until 30 November, when the date was already outside the 5-day re-check window, so it was never downloaded.
+  * A second gap: the web publish step only triggered when the *last* date changed, so a bulletin filled in for an older date would not have reached the site.
+* **Fixes:**
+  * `RECENT_DAYS` 5 → **15** in `download_all.py`.
+  * The marker `logs/web_published.txt` now holds the last date **and** the number of bulletins; `daily_update.py` compares both.
+  * Docs updated: UPDATE.md, README, WEBAPP.md.
+* **Run:**
+  * The daily update downloaded and extracted 2026-11-24 (48 stocks, 210 bonds, no warnings): 2,534 bulletins.
+  * The data was republished at 15:43.
+  * 49 tests pass.
+* **Site:** it loads the new data within 30 minutes of a visit. A site with no visitors for a few days goes to sleep and loads the latest data when it wakes up.

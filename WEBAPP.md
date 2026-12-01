@@ -230,7 +230,7 @@ You need to do steps 1, 2 and 4 yourself, because they create accounts and crede
 Once `BRVM_GITHUB_TOKEN` is set, the daily update ([UPDATE.md](UPDATE.md)) gets a 6th step: **publish web data**.
 * When there is a new bulletin, it rebuilds the slim database and replaces the release file.
 * The online app notices within 30 minutes and shows the new "data as of" date.
-* `logs/web_published.txt` records the last date published. If an upload fails, it is retried at the next run.
+* `logs/web_published.txt` records the last date and the number of bulletins published, e.g. `2026-11-30 2534`. The data is published again when either changes, so a bulletin filled in late for an older date also reaches the site. If an upload fails, it is retried at the next run.
 * Without a token, the step prints `publish skipped` and does nothing.
 
 Notes about Streamlit Community Cloud (free tier):

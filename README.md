@@ -146,7 +146,7 @@ python download_all.py --retry-missing                    # also re-check dates 
 ```
 
 - **Resumable.** PDFs already in the output folder are skipped, and dates the manifest marks `not_found` are not queried again unless you pass `--retry-missing`. If the run stops, launch the same command again and it continues where it stopped.
-- **Keeping the archive up to date.** Run `python download_all.py` again, for example once a day after 19:00 GMT. It only fetches new dates. "Not found" dates from the last 5 days (`RECENT_DAYS`) are always re-checked, because the BOC is published in the evening (around 18:15 GMT) and a "not found" earlier in the day may just mean "not published yet".
+- **Keeping the archive up to date.** Run `python download_all.py` again, for example once a day after 19:00 GMT. It only fetches new dates. "Not found" dates from the last 15 days (`RECENT_DAYS`) are always re-checked, because the BOC is published in the evening (around 18:15 GMT) and a "not found" earlier in the day may just mean "not published yet".
 - **Locked manifest.** If `manifest.csv` is open in another program (e.g. Excel), saving is retried for about a minute. If the file is still locked after that, the manifest is written to `manifest.locked-copy.csv` so no progress is lost.
 - **Manifest.** `boc/manifest.csv` has one row per weekday, with these statuses:
   - `downloaded`: fetched during this run.

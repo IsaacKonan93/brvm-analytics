@@ -23,7 +23,8 @@ from pathlib import Path
 import brvm_boc
 
 OLDEST_KNOWN = dt.date(2016, 8, 1)  # established on 2026-11-18, see SITE_NOTES.md
-RECENT_DAYS = 5  # "not_found" dates newer than this are always re-checked
+RECENT_DAYS = 15  # "not_found" dates newer than this are always re-checked. 15, not 5: BRVM sometimes publishes
+# a bulletin days late (2026-11-24 appeared after that evening's run) and the PC may be off for a week meanwhile
 
 
 def weekdays(start: dt.date, end: dt.date) -> list[dt.date]:

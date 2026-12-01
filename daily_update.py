@@ -42,11 +42,13 @@ def db_state() -> dict:
 
 
 def web_data_outdated() -> bool:
-    """True if the web app data was not yet published for the latest bulletin of brvm.db
-    (publish_app_data.py records the published date in logs/web_published.txt after a successful upload)."""
+    """True if the web app data was not yet published for the current content of brvm.db: latest bulletin
+    date and number of bulletins (publish_app_data.py writes both to logs/web_published.txt after a
+    successful upload). The count catches a late bulletin for an older date."""
     marker = LOGS / "web_published.txt"
     published = marker.read_text().strip() if marker.exists() else ""
-    return published != (db_state()["last"] or "")
+    s = db_state()
+    return published != f"{s['last'] or ''} {s['bulletins']}"
 
 
 def run(step: str, args: list[str], log) -> bool:

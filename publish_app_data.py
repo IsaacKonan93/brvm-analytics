@@ -137,7 +137,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"upload failed: {e}")
         return 1
     (ROOT / "logs").mkdir(exist_ok=True)
-    (ROOT / "logs" / "web_published.txt").write_text(info["last"])  # read by daily_update.py
+    # read by daily_update.py: last date AND number of bulletins, so that a late bulletin for an older date
+    # (which does not change the last date) is published too
+    (ROOT / "logs" / "web_published.txt").write_text(f"{info['last']} {info['bulletins']}")
     print(f"published: {url}")
     return 0
 
