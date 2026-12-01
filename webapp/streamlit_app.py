@@ -20,6 +20,16 @@ from views.common import boc_md  # noqa: E402
 
 st.set_page_config(page_title="BRVM", page_icon=":material/monitoring:", layout="wide")
 
+# KPI tiles: Streamlit cuts a value or label that does not fit with "..."; let them wrap onto a second line
+# instead, so the numbers always appear in full (the value size itself is set in .streamlit/config.toml)
+st.html("""<style>
+[data-testid="stMetricValue"], [data-testid="stMetricValue"] *,
+[data-testid="stMetricLabel"], [data-testid="stMetricLabel"] * {
+  white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
+  overflow-wrap: anywhere; line-height: 1.25;
+}
+</style>""")
+
 # language: ?lang=fr|en in the URL, kept in the session
 if "lang" not in st.session_state:
     q = st.query_params.get("lang")

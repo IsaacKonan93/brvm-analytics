@@ -1,6 +1,9 @@
 [theme]
 primaryColor = "#2a78d6"
 font = "sans serif"
+# KPI tiles (st.metric): 1.5rem instead of Streamlit's 2.25rem, so that values such as "18 688 Mds" or
+# "4 194 803 FCFA" fit in a tile even with 4 to 6 tiles per row (user's request, 2026-12-01)
+metricValueFontSize = "1.5rem"
 
 # Navigation bar (sidebar): Indigo dye #00416A, chosen by the user on 2026-11-24 (see WEBAPP.md).
 # Same in light and dark mode; white text on #00416A has a contrast ratio of about 10.7:1.

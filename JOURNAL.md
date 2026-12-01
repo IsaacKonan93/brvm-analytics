@@ -341,3 +341,16 @@ From 2026-11-24, everything is documented in the project, including plans, propo
   * The data was republished at 15:43.
   * 49 tests pass.
 * **Site:** it loads the new data within 30 minutes of a visit. A site with no visitors for a few days goes to sleep and loads the latest data when it wakes up.
+
+## 2026-12-01: KPI tiles too large
+
+* **Request:** the KPI font is too big; the boxes must show the numbers in full.
+* **Done:**
+  * **Value size:** 1.5rem instead of Streamlit's 2.25rem, through the theme setting `metricValueFontSize` in `.streamlit/config.toml`.
+  * **No more cut-off values:** Streamlit cuts a value or label that does not fit with "…" (`truncate`). A style rule in `webapp/streamlit_app.py` now lets values and labels wrap onto a second line instead.
+  * This applies to every page at once: overview, market structure, stock, compare, bonds.
+* **Checks:**
+  * The page and full-app tests pass (17).
+  * The local app was restarted, because theme settings are read at start-up.
+  * The change is pushed, so Streamlit Cloud redeploys the site.
+  * The result has to be checked in the browser: the rendering cannot be seen from here.
